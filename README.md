@@ -43,7 +43,7 @@ Problems are generated fresh (`lib/problems.js`): add then subtract, multiply th
 
 ## Honest status
 
-Tested: the checker (11 tests, including 900 generated problems and Flow-style formatted text), the page in headless Chrome with text inserted into the box, and the server inside a `node:20-alpine` container.
-Not yet validated in this repo's history: dictation with a live Wispr Flow install, and use by real children. Both are planned, not claimed.
+Tested: the checker (11 tests, including 900 generated problems and Flow-style formatted text), the page in headless Chrome with text inserted into the box, the server inside a `node:20-alpine` container, a GitHub Actions `compose-check` run (tests plus `docker compose up` with no `.env`), and Chrome's own speech recognition on computer-generated English and Hindi speech (this is what the demo video shows; it is the browser fallback, not Wispr Flow).
+Not tested at all: Wispr Flow itself (no live Flow dictation into this app has been run by the authors), and use by real children. Both are planned, not claimed. The demo video does not show Flow.
 
 Written by the team during the hackathon, with AI coding tools (allowed by the event FAQ).

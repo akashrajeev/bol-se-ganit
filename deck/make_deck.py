@@ -37,9 +37,9 @@ pages = [
  ]),
  ("4. What works today (the prototype)", [
   "A web app packaged for Docker Compose (one small container, no database, no keys). The server has been run inside a node:20-alpine container; a GitHub Actions run (compose-check) ran the tests and docker compose up with no .env and no keys, and the health, page and script checks passed.",
-  "Three problem types: add then subtract, multiply then add, divide then multiply. Problems are generated fresh so answers cannot be memorised.",
+  "Three problem types: add then subtract, multiply then add, divide then multiply. The first practice problem is fixed (Ravi's marbles, used in the demo). After that, problems are generated fresh so answers cannot be memorised.",
   "Hindi and English screen: problem, labels, spoken problem and feedback all follow the chosen language. Hint button and running score.",
-  "Checked so far: 11 automated tests (including 900 generated problems and Wispr Flow style formatted text), the page in headless Chrome, and Chrome's own speech recognition on computer-generated English and Hindi speech (the demo video). Not yet measured: dictation accuracy with Flow on children's voices, and use by real children.",
+  "Checked so far: 11 automated tests (including 900 generated problems and Wispr Flow style formatted text), the page in headless Chrome, and Chrome's own speech recognition on computer-generated English and Hindi speech (the demo video). Not tested at all: Wispr Flow itself (no live Flow dictation into this app has been run by us), and use by real children.",
  ]),
  ("5. How it works, and where Wispr Flow fits", [
   "Voice input is Wispr Flow running on the user's own computer or phone. The answer box is focused when the page opens; the child holds the Flow dictation key and speaks, and Flow types the words into the box. Defaults from Flow's help centre: Fn on Mac, Ctrl+Win on Windows, Flow keyboard on iPhone, Flow bubble on Android.",
@@ -47,7 +47,7 @@ pages = [
   "A secondary button uses the browser's own speech recognition (Chrome). This is not Wispr Flow and is only a fallback.",
   "We did not use the Wispr Flow Voice API, which is available to approved organisations only.",
  ]),
- ("6. Third-party dependencies, cost and availability risk", [
+ ("6. Dependencies, cost and availability risk", [
   "Wispr Flow app (voice input). Needs a signed-in Flow account, microphone permission and internet. Per Flow's help centre, free accounts have a weekly word cap, so a classroom rollout would need Flow plans or a different speech engine; plan prices not confirmed here. Risk: Hindi and young-child accuracy in Flow is untested by us. Mitigation: the screen shows exactly what was captured, text it cannot parse is not marked as a maths mistake, and the child can dictate again.",
   "Browser speech recognition and voice (fallback and read-aloud). No cost. Unlike Flow, it also reports a recognition confidence, which the app uses to ask for a repeat. Risk: needs internet in Chrome; some low-end Android phones lack a Hindi voice. Mitigation: all text is also shown on screen.",
   "Hosting: static files plus a tiny Node server. No database, no accounts, no stored audio or child data.",
@@ -62,12 +62,12 @@ pages = [
  ("8. Risks and honest limits", [
   "Recognition errors with young voices, accents and classroom noise are the main risk. Showing the captured text and asking for a repeat when nothing parses reduces wrong feedback but does not remove it.",
   "Round 2 prototype covers two-step whole-number problems only. It is not a full curriculum.",
-  "What is measured: the checker on automated tests and generated problems. What is not yet measured: accuracy of Wispr Flow dictation on children's Hindi and English, and whether real children can finish a problem unaided. No user results are claimed.",
+  "What is measured: the checker on automated tests and generated problems. Browser speech recognition was run only on computer-generated speech. Not tested at all: Wispr Flow dictation into this app, and whether real children can finish a problem unaided. No user results are claimed.",
   "Next step: observe a few real children using it unaided, record where speech capture fails, then extend the checker to fractions and money problems.",
  ]),
  ("9. Links and what to look at", [
   "Code and run instructions: the public GitHub repository linked in the submission form (README has docker compose up steps).",
-  "Demo video (YouTube, under 3 minutes): shows the app being used by voice through Wispr Flow, a correct answer, and an arithmetic slip being caught.",
+  "Demo video (YouTube, under 3 minutes): shows the app taking spoken answers through Chrome's built-in speech recognition (the browser fallback, not Wispr Flow), using computer-generated English and Hindi speech. It shows a slip in the steps being caught, then a correct answer. Wispr Flow dictation is not shown.",
   "Everything in this deck matches the code: same checker, same three outcomes, same dependency list.",
  ]),
 ]
