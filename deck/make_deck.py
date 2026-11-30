@@ -14,7 +14,7 @@ pages = [
   "Speak your maths. A voice-first tutor that listens to a child reason out loud and checks the spoken sums.",
   "Team Vanquishers | Scaler x Wispr Flow, India Runs on Voice, Round 2",
   "Theme: Inclusive education",
-  "Code: public GitHub repository, linked in the submission form",
+  "Code: github.com/akashrajeev/bol-se-ganit (public)",
  ]),
  ("1. The problem", [
   "Many Indian primary-school children cannot do the arithmetic their grade expects. ASER 2024 (rural India): 33.7% of Class 3 children can do at least a numerical subtraction, and 30.7% of Class 5 children can do at least a numerical division.",
@@ -36,10 +36,10 @@ pages = [
   "ASER 2024 reached 649,491 rural children in 605 districts, so the learning gap is measured on a very large sample. We make no claim yet about learning gains.",
  ]),
  ("4. What works today (the prototype)", [
-  "A web app packaged for Docker Compose (one small container, no database, no keys). The server has been run inside a node:20-alpine container; the docker compose up check is still to be run.",
+  "A web app packaged for Docker Compose (one small container, no database, no keys). The server has been run inside a node:20-alpine container; a GitHub Actions run (compose-check) ran the tests and docker compose up with no .env and no keys, and the health, page and script checks passed.",
   "Three problem types: add then subtract, multiply then add, divide then multiply. Problems are generated fresh so answers cannot be memorised.",
   "Hindi and English screen: problem, labels, spoken problem and feedback all follow the chosen language. Hint button and running score.",
-  "Checked so far: 11 automated tests (including 900 generated problems and Wispr Flow style formatted text) and the page in headless Chrome. Not yet measured: dictation accuracy with Flow on children's voices, and use by real children.",
+  "Checked so far: 11 automated tests (including 900 generated problems and Wispr Flow style formatted text), the page in headless Chrome, and Chrome's own speech recognition on computer-generated English and Hindi speech (the demo video). Not yet measured: dictation accuracy with Flow on children's voices, and use by real children.",
  ]),
  ("5. How it works, and where Wispr Flow fits", [
   "Voice input is Wispr Flow running on the user's own computer or phone. The answer box is focused when the page opens; the child holds the Flow dictation key and speaks, and Flow types the words into the box. Defaults from Flow's help centre: Fn on Mac, Ctrl+Win on Windows, Flow keyboard on iPhone, Flow bubble on Android.",
