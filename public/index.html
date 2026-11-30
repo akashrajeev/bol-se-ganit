@@ -32,6 +32,7 @@
   .step { font-family: ui-monospace, monospace; font-size:1.1rem; padding:3px 0; }
   .step.ok::before { content:"✓ "; color:var(--ok); } .step.bad::before { content:"✗ "; color:var(--bad); }
   .tag { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:#777; margin-bottom:6px; }
+  details.help { margin-top:16px; border-top:1px solid #ddd; padding-top:10px; } details.help summary { cursor:pointer; font-weight:600; }
   #score { font-weight:600; }
 </style>
 </head>
@@ -55,7 +56,7 @@
   <div class="card">
     <div class="tag" id="t-speak"></div>
     <textarea id="speakbox" autofocus spellcheck="false"></textarea>
-    <p class="how" id="how"></p>
+    
     <div class="row">
       <button class="btn primary" id="send"></button>
       <button class="btn" id="mic"></button>
@@ -63,24 +64,25 @@
     </div>
     <div id="steps" style="margin-top:14px"></div>
     <div id="feedback"></div>
+    <details class="help"><summary id="t-help"></summary><div class="how" id="how"></div></details>
   </div>
 </main>
 
 <script src="bsg.js"></script>
 <script>
 const UI = {
-  en: { problem:'Problem', speak:'Say your steps, then your answer. Voice input: Wispr Flow',
-        how:'Click in the box, hold your Wispr Flow dictation key and speak, for example: "twelve plus eight is twenty, twenty minus five is fifteen, the answer is fifteen". Flow types what you say into this box. Defaults: <kbd>Fn</kbd> on Mac (<kbd>Ctrl</kbd>+<kbd>Opt</kbd> without an Fn key), <kbd>Ctrl</kbd>+<kbd>Win</kbd> on Windows; on iPhone use the Flow keyboard, on Android tap the Flow bubble.',
+  en: { problem:'Problem', speak:'Say your steps, then your answer', help:'How to speak with Wispr Flow',
+        how:'Voice input is Wispr Flow, running on your own computer or phone. Click in the box, hold your Flow dictation key and speak. Example for a different problem (not necessarily the one on screen): "twelve plus eight is twenty, twenty minus five is fifteen, the answer is fifteen". Flow types what you say into this box. Defaults: <kbd>Fn</kbd> on Mac (<kbd>Ctrl</kbd>+<kbd>Opt</kbd> without an Fn key), <kbd>Ctrl</kbd>+<kbd>Win</kbd> on Windows; on iPhone use the Flow keyboard, on Android tap the Flow bubble.',
         ph:'Your spoken steps appear here...', listen:'Read aloud', hint:'Hint', next:'Next problem', send:'Check my steps', mic:'Or use the browser microphone',
         stop:'Stop', listening:'Listening...', nomic:'This browser has no speech recognition. Use Wispr Flow in the box.',
         score:(c,a)=>`Correct: ${c} / ${a}`, rec:'en-IN', tts:'en-IN' },
-  hi: { problem:'सवाल', speak:'अपने स्टेप बोलो, फिर जवाब। आवाज़ इनपुट: Wispr Flow',
-        how:'बॉक्स में क्लिक करो, Wispr Flow की डिक्टेशन कुंजी दबाकर बोलो, जैसे: "बारह जोड़ आठ बराबर बीस, बीस घटा पांच बराबर पंद्रह, जवाब पंद्रह"। Flow तुम्हारी बात इस बॉक्स में लिख देता है। डिफ़ॉल्ट: Mac पर <kbd>Fn</kbd> (Fn कुंजी न हो तो <kbd>Ctrl</kbd>+<kbd>Opt</kbd>), Windows पर <kbd>Ctrl</kbd>+<kbd>Win</kbd>; iPhone पर Flow कीबोर्ड, Android पर Flow बबल दबाओ।',
+  hi: { problem:'सवाल', speak:'अपने स्टेप बोलो, फिर जवाब', help:'Wispr Flow से कैसे बोलें',
+        how:'आवाज़ इनपुट Wispr Flow से होता है, जो तुम्हारे कंप्यूटर या फ़ोन पर चलता है। बॉक्स में क्लिक करो, Flow की डिक्टेशन कुंजी दबाकर बोलो। किसी दूसरे सवाल का उदाहरण: "बारह जोड़ आठ बराबर बीस, बीस घटा पांच बराबर पंद्रह, जवाब पंद्रह"। Flow तुम्हारी बात इस बॉक्स में लिख देता है। डिफ़ॉल्ट: Mac पर <kbd>Fn</kbd> (Fn कुंजी न हो तो <kbd>Ctrl</kbd>+<kbd>Opt</kbd>), Windows पर <kbd>Ctrl</kbd>+<kbd>Win</kbd>; iPhone पर Flow कीबोर्ड, Android पर Flow बबल दबाओ।',
         ph:'तुम्हारे बोले हुए स्टेप यहाँ दिखेंगे...', listen:'सुनो', hint:'संकेत', next:'अगला सवाल', send:'मेरे स्टेप जाँचो', mic:'या ब्राउज़र माइक इस्तेमाल करो',
         stop:'रुको', listening:'सुन रहा हूँ...', nomic:'इस ब्राउज़र में बोलकर पहचान नहीं है। बॉक्स में Wispr Flow इस्तेमाल करो।',
         score:(c,a)=>`सही: ${c} / ${a}`, rec:'hi-IN', tts:'hi-IN' },
 };
-let lang = 'en', problem = null, attempts = 0, correct = 0, rec = null, listening = false, last = null;
+let first = !/[?&]random/.test(location.search), lang = 'en', problem = null, attempts = 0, correct = 0, rec = null, listening = false, last = null;
 const $ = (id) => document.getElementById(id);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
@@ -102,7 +104,7 @@ function renderResult() {
 }
 function paint() {
   const t = UI[lang];
-  $('t-problem').textContent = t.problem; $('t-speak').textContent = t.speak; $('how').innerHTML = t.how;
+  $('t-problem').textContent = t.problem; $('t-speak').textContent = t.speak; $('t-help').textContent = t.help; $('how').innerHTML = t.how;
   $('speakbox').placeholder = t.ph; $('listen').textContent = t.listen; $('hint').textContent = t.hint; $('next').textContent = t.next;
   $('send').textContent = t.send; $('mic').textContent = listening ? t.stop : t.mic; $('mic').style.display = SR ? '' : 'none';
   $('status').textContent = listening ? t.listening : (SR ? '' : t.nomic);
@@ -112,7 +114,7 @@ function paint() {
   $('lang-en').classList.toggle('on', lang === 'en'); $('lang-hi').classList.toggle('on', lang === 'hi');
 }
 function loadProblem() {
-  problem = BSG.newProblem(); last = null; $('speakbox').value = ''; renderResult(); paint(); $('speakbox').focus();
+  problem = first ? BSG.demoProblem() : BSG.newProblem(); first = false; last = null; $('speakbox').value = ''; renderResult(); paint(); $('speakbox').focus();
   speak(problem.text[lang]);
 }
 function submit(text, conf) {

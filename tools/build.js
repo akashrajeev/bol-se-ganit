@@ -7,6 +7,6 @@ for (const f of files) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'lib', f + '.js'), 'utf8').replace(/^'use strict';\n/, '');
   out += `__m[${JSON.stringify(f)}] = (function(){ const module = { exports: {} };\n${src}\nreturn module.exports; })();\n`;
 }
-out += 'window.BSG = { newProblem: __m.problems.newProblem, check: __m.feedback.check, getProblem: __m.problems.getProblem };\n})();\n';
+out += 'window.BSG = { demoProblem: __m.problems.demoProblem, newProblem: __m.problems.newProblem, check: __m.feedback.check, getProblem: __m.problems.getProblem };\n})();\n';
 fs.writeFileSync(path.join(__dirname, '..', 'public', 'bsg.js'), out);
 console.log('built public/bsg.js', out.length, 'bytes');
