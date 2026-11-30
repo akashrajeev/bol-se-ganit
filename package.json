@@ -1,0 +1,1 @@
+{ "name": "bol-se-ganit", "version": "0.1.0", "private": true, "description": "Voice-first spoken-reasoning school maths tutor (Hindi + English)", "scripts": { "start": "node server.js", "test": "node --test test/check.test.js", "build": "node tools/build.js" }

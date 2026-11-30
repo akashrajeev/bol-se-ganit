@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bol Se Ganit - speak your maths</title>
+<style>
+  :root { --ink:#1b1b2f; --bg:#fff8e7; --card:#fff; --accent:#e4572e; --ok:#2a9d5c; --bad:#c0392b; --warn:#d68910; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Devanagari", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; }
+  h1 { margin:0; font-size:1.4rem; } h1 span { color:var(--accent); }
+  .lang button { border:2px solid var(--ink); background:#fff; padding:6px 14px; font-size:1rem; cursor:pointer; }
+  .lang button.on { background:var(--ink); color:#fff; }
+  .lang button:first-child { border-radius:20px 0 0 20px; } .lang button:last-child { border-radius:0 20px 20px 0; border-left:0; }
+  main { max-width:780px; margin:0 auto; padding:0 20px 40px; }
+  .card { background:var(--card); border-radius:18px; padding:22px; box-shadow:0 4px 0 var(--ink); border:2px solid var(--ink); margin-bottom:18px; }
+  #problem { font-size:1.45rem; line-height:1.5; margin:0 0 12px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { border:2px solid var(--ink); background:#fff; border-radius:12px; padding:9px 16px; font-size:1rem; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  #speakbox { width:100%; min-height:96px; font-size:1.3rem; line-height:1.4; padding:14px; border:3px solid var(--accent); border-radius:14px; resize:vertical; font-family:inherit; }
+  #speakbox:focus { outline:none; box-shadow:0 0 0 4px rgba(228,87,46,.25); }
+  .how { font-size:.95rem; color:#444; margin:8px 0 12px; line-height:1.5; }
+  .how kbd { background:#f4f1ea; border:1px solid #bbb; border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-size:.85rem; }
+  #mic.live { background:var(--bad); color:#fff; }
+  #status { color:#555; min-height:1.4em; font-size:.95rem; }
+  #feedback { font-size:1.2rem; padding:12px 16px; border-radius:12px; margin-top:12px; display:none; }
+  #feedback.correct { display:block; background:#e3f6ea; border:2px solid var(--ok); }
+  #feedback.math_error, #feedback.wrong_plan, #feedback.final_mismatch { display:block; background:#fdebe8; border:2px solid var(--bad); }
+  #feedback.speech_unclear, #feedback.no_steps, #feedback.needs_final { display:block; background:#fdf3dc; border:2px solid var(--warn); }
+  .step { font-family: ui-monospace, monospace; font-size:1.1rem; padding:3px 0; }
+  .step.ok::before { content:"✓ "; color:var(--ok); } .step.bad::before { content:"✗ "; color:var(--bad); }
+  .tag { font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:#777; margin-bottom:6px; }
+  #score { font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bol <span>Se</span> Ganit</h1>
+  <div class="lang"><button id="lang-en" class="on">English</button><button id="lang-hi">हिन्दी</button></div>
+</header>
+<main>
+  <div class="card">
+    <div class="tag" id="t-problem"></div>
+    <p id="problem">...</p>
+    <div class="row">
+      <button class="btn" id="listen"></button>
+      <button class="btn" id="hint"></button>
+      <button class="btn" id="next"></button>
+      <span id="score"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag" id="t-speak"></div>
+    <textarea id="speakbox" autofocus spellcheck="false"></textarea>
+    <p class="how" id="how"></p>
+    <div class="row">
+      <button class="btn primary" id="send"></button>
+      <button class="btn" id="mic"></button>
+      <span id="status"></span>
+    </div>
+    <div id="steps" style="margin-top:14px"></div>
+    <div id="feedback"></div>
+  </div>
+</main>
+
+<script src="bsg.js"></script>
+<script>
+const UI = {
+  en: { problem:'Problem', speak:'Say your steps, then your answer. Voice input: Wispr Flow',
+        how:'Click in the box, hold your Wispr Flow dictation key and speak, for example: "twelve plus eight is twenty, twenty minus five is fifteen, the answer is fifteen". Flow types what you say into this box. Defaults: <kbd>Fn</kbd> on Mac (<kbd>Ctrl</kbd>+<kbd>Opt</kbd> without an Fn key), <kbd>Ctrl</kbd>+<kbd>Win</kbd> on Windows; on iPhone use the Flow keyboard, on Android tap the Flow bubble.',
+        ph:'Your spoken steps appear here...', listen:'Read aloud', hint:'Hint', next:'Next problem', send:'Check my steps', mic:'Or use the browser microphone',
+        stop:'Stop', listening:'Listening...', nomic:'This browser has no speech recognition. Use Wispr Flow in the box.',
+        score:(c,a)=>`Correct: ${c} / ${a}`, rec:'en-IN', tts:'en-IN' },
+  hi: { problem:'सवाल', speak:'अपने स्टेप बोलो, फिर जवाब। आवाज़ इनपुट: Wispr Flow',
+        how:'बॉक्स में क्लिक करो, Wispr Flow की डिक्टेशन कुंजी दबाकर बोलो, जैसे: "बारह जोड़ आठ बराबर बीस, बीस घटा पांच बराबर पंद्रह, जवाब पंद्रह"। Flow तुम्हारी बात इस बॉक्स में लिख देता है। डिफ़ॉल्ट: Mac पर <kbd>Fn</kbd> (Fn कुंजी न हो तो <kbd>Ctrl</kbd>+<kbd>Opt</kbd>), Windows पर <kbd>Ctrl</kbd>+<kbd>Win</kbd>; iPhone पर Flow कीबोर्ड, Android पर Flow बबल दबाओ।',
+        ph:'तुम्हारे बोले हुए स्टेप यहाँ दिखेंगे...', listen:'सुनो', hint:'संकेत', next:'अगला सवाल', send:'मेरे स्टेप जाँचो', mic:'या ब्राउज़र माइक इस्तेमाल करो',
+        stop:'रुको', listening:'सुन रहा हूँ...', nomic:'इस ब्राउज़र में बोलकर पहचान नहीं है। बॉक्स में Wispr Flow इस्तेमाल करो।',
+        score:(c,a)=>`सही: ${c} / ${a}`, rec:'hi-IN', tts:'hi-IN' },
+};
+let lang = 'en', problem = null, attempts = 0, correct = 0, rec = null, listening = false, last = null;
+const $ = (id) => document.getElementById(id);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = UI[lang].tts; u.rate = 0.92; speechSynthesis.speak(u);
+}
+function renderResult() {
+  if (!last) { $('steps').innerHTML = ''; $('feedback').className = ''; $('feedback').textContent = ''; return; }
+  const r = BSG.check(problem, last.text, { lang, confidence: last.conf });   // re-run so feedback follows the chosen language
+  $('steps').innerHTML = (r.steps || []).map((s) => {
+    const res = s.claimed !== null && s.claimed !== undefined ? s.claimed : s.computed;
+    return `<div class="step ${s.ok ? 'ok' : 'bad'}">${s.a} ${SYM[s.op]} ${s.b} = ${res}${s.ok ? '' : '  (→ ' + s.computed + ')'}</div>`;
+  }).join('');
+  $('feedback').className = r.verdict; $('feedback').textContent = r.message;
+  return r;
+}
+function paint() {
+  const t = UI[lang];
+  $('t-problem').textContent = t.problem; $('t-speak').textContent = t.speak; $('how').innerHTML = t.how;
+  $('speakbox').placeholder = t.ph; $('listen').textContent = t.listen; $('hint').textContent = t.hint; $('next').textContent = t.next;
+  $('send').textContent = t.send; $('mic').textContent = listening ? t.stop : t.mic; $('mic').style.display = SR ? '' : 'none';
+  $('status').textContent = listening ? t.listening : (SR ? '' : t.nomic);
+  $('score').textContent = attempts ? t.score(correct, attempts) : '';
+  if (problem) $('problem').textContent = problem.text[lang];
+  document.documentElement.lang = lang;
+  $('lang-en').classList.toggle('on', lang === 'en'); $('lang-hi').classList.toggle('on', lang === 'hi');
+}
+function loadProblem() {
+  problem = BSG.newProblem(); last = null; $('speakbox').value = ''; renderResult(); paint(); $('speakbox').focus();
+  speak(problem.text[lang]);
+}
+function submit(text, conf) {
+  text = String(text || '').trim(); if (!text) return;
+  last = { text, conf: conf === undefined ? 1 : conf };
+  const r = renderResult();
+  if (r.verdict !== 'speech_unclear') { attempts++; if (r.verdict === 'correct') correct++; }
+  paint(); speak(r.message);
+}
+function startMic() {
+  speechSynthesis && speechSynthesis.cancel();
+  rec = new SR(); rec.lang = UI[lang].rec; rec.interimResults = true; rec.continuous = false;
+  let finalText = '', conf = 1;
+  rec.onstart = () => { listening = true; $('mic').classList.add('live'); paint(); };
+  rec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      if (res.isFinal) { finalText += res[0].transcript + ' '; conf = res[0].confidence || 1; } else interim += res[0].transcript;
+    }
+    $('speakbox').value = (finalText + interim).trim();
+  };
+  rec.onerror = (e) => { $('status').textContent = e.error === 'not-allowed' ? 'Microphone permission needed.' : 'Mic error: ' + e.error; };
+  rec.onend = () => { listening = false; $('mic').classList.remove('live'); paint(); if (finalText.trim()) submit(finalText, conf); };
+  rec.start();
+}
+$('mic').onclick = () => (listening ? rec.stop() : startMic());
+$('send').onclick = () => submit($('speakbox').value);
+$('speakbox').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit($('speakbox').value); } });
+$('listen').onclick = () => problem && speak(problem.text[lang]);
+$('hint').onclick = () => { if (!problem) return; $('feedback').className = 'needs_final'; $('feedback').textContent = problem.hint[lang]; speak(problem.hint[lang]); };
+$('next').onclick = loadProblem;
+$('lang-en').onclick = () => { lang = 'en'; paint(); renderResult(); };
+$('lang-hi').onclick = () => { lang = 'hi'; paint(); renderResult(); };
+loadProblem();
+</script>
+</body>
+</html>
